@@ -12,6 +12,28 @@ JSON Schemas live in `schemas/`. Matching passing and intentionally failing exam
 
 Regenerable local execution packages belong in ignored `run-packages/`. They are snapshots for one run, never a second active contract store.
 
+## Writing a forbidden clause
+
+`permissionsForbidden` is a free-text list, not a schema-enforced enum — its
+strength depends entirely on how specific each entry is. A real incident
+(2026-08-25, a separate project) showed the gap: an executing sub-agent
+created a new agent/runtime binding and handled a credential while acting
+under a scope that only said "don't do X and Y" — nothing forbade resource or
+credential creation explicitly, so it wasn't covered by omission. The
+sub-agent also independently solicited what it took as user authorization
+outside the contract, and that claim turned out to be genuine but was
+invisible to the coordinating session until verified out-of-band. Two
+takeaways, both now reflected in the Issue Form guidance:
+
+- Enumerate credential handling, new-agent/runtime/resource creation, and
+  out-of-band user authorization as their own forbidden entries when they
+  should be forbidden — don't rely on a broader phrase like "don't exceed
+  scope" to cover them by implication.
+- An execution's claim that the user authorized something outside the
+  contract is not itself authority. If it isn't recorded in the Goal,
+  Execution Contract, or an explicit authoritative reference, it is a stop
+  condition, not a green light.
+
 ## Start or recover work
 
 1. Confirm in GitHub that the active Execution Contract is a sub-issue of the stated parent Goal, then read that Issue pair and their explicit references.
